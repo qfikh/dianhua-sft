@@ -2,12 +2,12 @@
 # -*- coding: utf-8 -*-
 """dianhua 服务每日耗时统计
 
-每天 08:30 由 cron 触发，统计前一天 vllm 调用耗时，输出 Excel + 一行汇总。
-日志按天滚动（dianhua_flask_YYYYMMDD.log），每行是 dict 字面量，含 vllm_latency 字段。
+每天 08:30 由 cron 触发，统计前一天接口总耗时，输出 Excel + 一行汇总。
+日志按天滚动（dianhua_flask_YYYYMMDD.log），每行是 JSON，含 total_latency 字段。
 """
 
 import argparse
-import ast
+import json
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -26,45 +26,46 @@ COLUMNS = ["时间戳", "Session ID", "垫话内容", "垫话服务耗时(s)"]
 
 
 def parse_log_file(path, target_day):
-    """解析目标日日志文件，返回 vllm 耗时记录列表"""
+    """解析目标日 JSON 日志文件，返回接口总耗时记录列表"""
     prefix = target_day.strftime("%Y-%m-%d")
     records = []
     with open(path, "r", encoding="utf-8", errors="ignore") as fh:
         for line in fh:
-            if "vllm_latency" not in line or prefix not in line:
+            if "total_latency" not in line or prefix not in line:
                 continue
             start = line.find("{")
             if start < 0:
                 continue
             try:
-                data = ast.literal_eval(line[start:].rstrip())
-            except (ValueError, SyntaxError):
+                data = json.loads(line[start:])
+            except json.JSONDecodeError:
                 continue
             if not str(data.get("request_time", "")).startswith(prefix):
                 continue
-            vllm = data.get("vllm_latency")
-            if vllm is None:
+            if data.get("total_latency") is None:
                 continue
             records.append({
                 "时间戳": data["request_time"],
                 "Session ID": data.get("session_id", ""),
                 "垫话内容": data.get("final_dianhua", ""),
-                "垫话服务耗时(s)": float(vllm),
+                "垫话服务耗时(s)": float(data["total_latency"]),
             })
     return records
 
 
 def main():
-    parser = argparse.ArgumentParser(description="统计 dianhua 服务指定日期的 vllm 调用耗时")
+    parser = argparse.ArgumentParser(description="统计 dianhua 服务指定日期的接口总耗时")
     parser.add_argument("date", nargs="?", help="统计日期 YYYY-MM-DD，默认昨天")
-    parser.add_argument("-d", "--log-dir", default=LOG_DIR)
-    parser.add_argument("-o", "--output-dir", default=OUTPUT_DIR)
+    parser.add_argument("-d", "--log-dir", default=LOG_DIR, help="日志目录")
+    parser.add_argument("-l", "--log-file", help="日志文件名（不传则按日期自动拼 dianhua_flask_YYYYMMDD.log）")
+    parser.add_argument("-o", "--output-dir", default=OUTPUT_DIR, help="输出目录")
     args = parser.parse_args()
 
     target_day = datetime.strptime(args.date, "%Y-%m-%d").date() if args.date \
         else datetime.now(LOG_TZ).date() - timedelta(days=1)
 
-    log_path = os.path.join(args.log_dir, "dianhua_flask_%s.log" % target_day.strftime("%Y%m%d"))
+    log_name = args.log_file or ("dianhua_flask_%s.log" % target_day.strftime("%Y%m%d"))
+    log_path = os.path.join(args.log_dir, log_name)
     if not os.path.isfile(log_path):
         return 1
 

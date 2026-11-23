@@ -6,6 +6,7 @@ cd /data1/xujianjun/workspace/dianhua_sft/costtime_reports || exit 1
 # 2. 激活 Python 虚拟环境
 . ../venv_sft_py311_v2/bin/activate
 
+# scp -P 60028 devops@172.16.254.36:/data1/xujianjun/workspace/dianhua_sft/logs/dianhua_flask_20261117.log ./
 
 # 3. 执行 Python 分析脚本
 python3 dianhua_costtime_analyse.py >> dianhua_costtime.log 2>&1
