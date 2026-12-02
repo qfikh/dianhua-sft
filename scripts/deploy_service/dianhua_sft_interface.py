@@ -48,7 +48,7 @@ for _logger_name in ("gunicorn.access", "gunicorn.error"):
 def jsonify(data, status=200):
     return Response(json.dumps(data, ensure_ascii=False), status=status, mimetype="application/json")
 
-VLLM_BASE_URL = os.getenv("VLLM_BASE_URL", "http://127.0.0.1:6015") # TODO 注意不同环境下这里要改
+VLLM_BASE_URL = os.getenv("VLLM_BASE_URL", "http://127.0.0.1:6015") # TODO 5010 注意不同环境下这里要改
 
 
 # 售前咨询(车型配置、车型对比、价格)三个场景下加长垫话
@@ -76,7 +76,7 @@ CUSHION_FALLBACKS = [
     (("您先忙。", "您先忙，"), BUSY_CUSHION),
     (("您说的这个。", "您说的这个，", "您问的这个。", "您问的这个，", "您提到的这个。", "您提到的这个，", "您提的这个。", "您提的这个，"), RISK_CUSHION),  # "您说的这个问题。"
     (("确实", "真挺", "真是", "挺闹心", "记着", "记下", "记一下", "已记录", "已经记录", "您记录", "专人跟进", "有意思"), PROMISE_CUSHION),  # 过度承诺--> 了解您说的这个情况
-    (("发给", "发送", "您发", "转接", "接通", "连线", "您连接", "联系", "您预约", "您安排", "马上安排"), COMMAND_CUSHION), # 越权指令--> 请稍等
+    (("发给", "发送", "发您", "您发", "转接", "接通", "连线", "您连接", "联系", "您预约", "您安排", "马上安排"), COMMAND_CUSHION), # 越权指令--> 请稍等
 ]
 
 
@@ -246,7 +246,7 @@ def _generate_dianhua_core(request_data):
     }
 
     # Part1、根据对话历史直接规则垫话
-    total_latency = time.time() - start_total
+    total_latency = round(time.time() - start_total, 4)
     last_conversation = dialog_history[-1].strip() if dialog_history else ""
     # 无需垫话的情况：对话为空、最后一句是客服说的
     if not dialog_history or last_conversation.startswith("客服："):
@@ -266,7 +266,7 @@ def _generate_dianhua_core(request_data):
         response_data["dianhua"] = zhuanRenGong
         log_data["message"] = "用户要求转人工，直接返回固定垫话。"
         log_data["final_dianhua"] = zhuanRenGong
-        log_data["total_latency"] = round(total_latency, 4)
+        log_data["total_latency"] = total_latency
         app.logger.info(json.dumps(log_data, ensure_ascii=False))
         return {
             "code": 200,
@@ -280,7 +280,7 @@ def _generate_dianhua_core(request_data):
         response_data["dianhua"] = "您好。" 
         log_data["message"] = "用户无输入，直接返回固定垫话。"
         log_data["final_dianhua"] = "您好。"
-        log_data["total_latency"] = round(total_latency, 4)
+        log_data["total_latency"] = total_latency
         app.logger.info(json.dumps(log_data, ensure_ascii=False))
         return {
             "code": 200,
@@ -293,7 +293,7 @@ def _generate_dianhua_core(request_data):
         response_data["dianhua"] = "嗯嗯，好的。" 
         log_data["message"] = "用户回复：好的。返回固定垫话。"
         log_data["final_dianhua"] = "嗯嗯，好的。"
-        log_data["total_latency"] = round(total_latency, 4)
+        log_data["total_latency"] = total_latency
         app.logger.info(json.dumps(log_data, ensure_ascii=False))
         return {
             "code": 200,
@@ -304,13 +304,13 @@ def _generate_dianhua_core(request_data):
     # 敏感词拦截：客户最后一句话命中敏感词，直接返回固定垫话，不再调用模型
     hit_word = contains_sensitive_word(last_conversation)
     if hit_word:
-        total_latency = time.time() - start_total
+        total_latency = round(time.time() - start_total, 4)
         response_data["latency"] = total_latency
         risk_cushion = random.choice(RISK_CUSHION) 
         response_data["dianhua"] = risk_cushion 
         log_data["message"] = f"命中敏感词 {hit_word}, 直接垫固定话术。"
         log_data["final_dianhua"] = risk_cushion
-        log_data["total_latency"] = round(total_latency, 4)
+        log_data["total_latency"] = total_latency
         app.logger.info(json.dumps(log_data, ensure_ascii=False))
         return {
             "code": 200,
@@ -335,7 +335,7 @@ def _generate_dianhua_core(request_data):
     try:    
         start_vllm = time.time()  # vllm调用开始时间
         model_dianhua = _call_vllm(conversation)
-        vllm_latency = time.time() - start_vllm  # vllm调用耗时
+        vllm_latency = round(time.time() - start_vllm, 4)  # vllm调用耗时
 
         # Part3、规则引擎 修改模型生成的垫话
         # 如果模型生成的垫话包含"我帮您查一下"，则替换成随机查询等待场景垫话 
@@ -363,7 +363,7 @@ def _generate_dianhua_core(request_data):
             # if dianhua == last_cushion:
             #     dianhua = random.choice(cushions)
         
-        total_latency = time.time() - start_total  # 整个方法耗时
+        total_latency = round(time.time() - start_total, 4)  # 整个方法耗时
         response_data["latency"] = total_latency
         response_data["dianhua"] = dianhua
 
@@ -371,8 +371,8 @@ def _generate_dianhua_core(request_data):
         log_data["message"] = f"模型生成垫话，然后规则引擎修改"
         log_data["model_dianhua"] = model_dianhua
         log_data["final_dianhua"] = dianhua
-        log_data["vllm_latency"] = round(vllm_latency, 4)
-        log_data["total_latency"] = round(total_latency, 4)
+        log_data["vllm_latency"] = vllm_latency
+        log_data["total_latency"] = total_latency
         app.logger.info(json.dumps(log_data, ensure_ascii=False))
 
         return {
@@ -404,7 +404,6 @@ def generate_dianhua():
     dianhua = body.get("data", {}).get("dianhua", "")
 
     # Part2、/dianhua 专属的二次规则修改（规则待补充）
-    # TODO: 在此对 dianhua 做二次规则修改
     final_dianhua = dianhua.replace("嗯嗯，", "").replace("嗯，", "").replace("好的，", "").replace("行，", "")
     app.logger.info(f"/dianhua modify {dianhua} to {final_dianhua}")
     body["data"]["dianhua"] = final_dianhua
@@ -414,7 +413,7 @@ def generate_dianhua():
 # 附和（用户说话间隙的"嗯"）：用户在说话中途短暂停顿时调用，以递增概率附和，示意坐席在听、请客户继续
 # 概率规则：每 3 次停顿为一个周期，周期内第 1 次 0%、第 2 次 50%、第 3 次 90%，第 4/5/6 次循环同上
 FUHE_PROBS = [0.0, 0.5, 0.9]
-FUHE_CUSHIONS = ["嗯", "嗯嗯", "嗯，您说", "嗯，您讲"]
+FUHE_CUSHIONS = ["嗯"] # , "嗯，您说", "嗯，您请讲"
 
 @app.route("/fuhe", methods=["POST"])
 def generate_fuhe():
@@ -449,7 +448,7 @@ def generate_fuhe():
         # 命中概率才附和，否则返回空字符串（不打断客户）
         fuhe = random.choice(FUHE_CUSHIONS) if random.random() < prob else ""
 
-    total_latency = time.time() - start_total  # 整个方法耗时
+    total_latency = round(time.time() - start_total, 4)  # 整个方法耗时
     log_data = {
         "source": source,
         "session_id": session_id,
@@ -458,14 +457,19 @@ def generate_fuhe():
         "dialog_history": dialog_history,
         "pause_index": pause_index,
         "final_fuhe": fuhe,
-        "total_latency": round(total_latency, 4),
+        "total_latency": total_latency,
     }
     app.logger.info(json.dumps(log_data, ensure_ascii=False))
 
     return jsonify({
         "code": 200,
         "message": "success",
-        "data": {"fuhe": fuhe, "latency": total_latency}
+        "data": {
+            "fuhe": fuhe, 
+            "session_id": session_id,
+            "request_time": request_time,
+            "latency": total_latency
+        }
     })
 
 
