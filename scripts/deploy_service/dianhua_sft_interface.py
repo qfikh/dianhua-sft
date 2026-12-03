@@ -53,41 +53,24 @@ VLLM_BASE_URL = os.getenv("VLLM_BASE_URL", "http://127.0.0.1:6015") # TODO 5010 
 
 # 售前咨询(车型配置、车型对比、价格)三个场景下加长垫话
 # PRE_SALES_CUSHIONS = ['收到，我马上为您查询详情。', '围绕您咨询的问题，请稍候我核查内容。', '对于您的咨询，稍作等候我核实相关内容。', '辛苦短暂等候，我调取资料梳理相关内容。', '查询资料内容，麻烦您等等。', '核对详情数据，我快速整理下。', '我帮您看一下，请稍等。', '短暂等候一下，我调取后台资料进行查询。', '核对相关数据，需要一点时间。', '我马上帮您核对清楚情况，稍等。', '关于您的咨询，麻烦等下我马上核查内容。', '您咨询的问题，请耐心等候我即刻检索。', '麻烦耐心等候，我调取资料梳理相关详情。', '稍候片刻，我检索业务相关资料信息。', '结合您的提问，劳烦稍等我核对相关资料。', '请稍作等候，我查询本次咨询涉及的资料。', '您稍等，我帮您查一查。', '您请放心稍候，我正在仔细查阅中。', '知悉您的咨询，请稍片刻我核查对应内容。', '在线稍候片刻，我查找业务对应的相关资料。', '看到您的问题，请稍等我检索相关内容。', '您刚提出的疑问，麻烦等片刻我检索资料。', '您稍等，我去后台查一下。', '稍候片刻，我检索业务相关资料内容。', '辛苦等候片刻，我调取咨询对应的资料。', '对应您的发问，麻烦等下我调取详细信息。', '您咨询的问题，请稍候我快速调取内容。', '我正在为您查询请稍候。', '查询参考内容，稍等我核对完毕。', '麻烦稍候一小会，我调取后台资料检索。', '麻烦耐心等候，我查询咨询涉及的内容。', '麻烦稍等片刻，我马上为您查询相关内容。', '短暂等候片刻，我查找业务所需相关信息。', '核对数据细则，您稍微等等。', '请稍候，我即刻为您核实相关信息。', '依据您的提问，稍作等待我帮您核实详情。', '您提出的疑问，请等一会我即刻查询信息。', '依照您的咨询，劳烦稍等我核对全部详情。', '麻烦您稍等，我帮您查一下。', '辛苦稍作等候，我调取资料核对咨询内容。', '请稍等，我来给您仔细对一下资料。', '查找原始数据，麻烦您稍等。', '依照您的提问，稍候片刻我帮您查清楚。', '麻烦稍作等候片刻，我查询相关资料。', '请等一下，我帮您仔细看下。', '请稍等一下，我帮您核实下。', '请耐心等候，我即刻调取资料核对相关信息。', '请在线稍候，我检索您咨询的业务资料。', '针对您的疑问，劳烦稍等我马上查阅资料。', '请您稍等，我来确认一下。', '您稍等，我帮您核实。', '稍等片刻不要挂断，我检索后台相关资料。', '烦请稍等，我进入系统查一下。', '查询资料内容，稍等我整理下。', '辛苦耐心等候一会，我查询业务内容。', '有关您的问题，请稍候我为您核实资料。', '稍等哈，我为您快速找一下参考点。', '针对您的问题，请稍等片刻我去查找答案。', '请稍等，我核实一下。', '您的问题我帮您核实一下。', '查询参考内容，还请您稍等。', '您稍等，我去系统里面查一下。', '请稍等，我这边调一下数据帮您核实。', '请您耐心等待，我帮您核实一下。', '关于您的疑问，请稍候我立刻为您查找。', '耐心在线等候，我梳理本次咨询相关信息。', '您稍候，我马上为您整理出答复。', '麻烦在线等候，我查找您需要的相关信息。', '针对您的咨询，劳烦等候我核对详情资料。', '您刚才的疑问，稍作等候我马上检索核对。', '请稍等，我帮您快速看下。', '烦请您略候，我为您核对相关细节。', '请您稍等一下，我来核实。', '您的问题我记下了，请稍等我帮您查询。', '收到您的疑问，请等片刻我检索详情信息。', '我这边帮您核实一下，请您稍等。', '整理相关内容，辛苦您稍等。', '我这就帮您看看，您稍等一小会儿。', '请等候片刻，我调取业务所需相关资料。', '我查下相关资料，麻烦您稍等。', '承接您的提问，耐心稍等我查找相关内容。', '请等候片刻无需挂断，我梳理资料。', '请您稍等一下，我来帮您确认。', '汇总相关数据，还请您稍等。', '查找相关信息，麻烦您等一下。', '收到您的提问，麻烦稍候我为您核对信息。', '核对参考内容，还请您稍等。', '稍等一小会儿，我检索您咨询的相关资料。', '您咨询的内容，请耐心等候我马上核查。', '调取各类资料，麻烦您等片刻。', '针对您的疑问，稍等片刻我帮您检索核对。', '请稍候片刻，我检索本次咨询所需的资料。', '稍等一下，我帮您把信息查询一下。', '您刚提的问题，请稍候我调取相关信息。', '知悉您的问题，请耐心等候我马上查询。', '查询参考资料，请稍等。', '围绕您的问题，麻烦稍等我调取对应资料。', '稍等片刻，我来帮您查查。', '辛苦短暂在线等候，我调取咨询资料。', '结合您的疑问，稍等一会我核实相关资料。']
-PRE_SALES_CUSHIONS_V2 = ['收到，我马上为您查询相关信息。','正在查询相关内容，请您稍等','我帮您看一下，请稍等。','您稍等，我帮您查一查。','您稍等，我去后台查一下。','我正在为您查询，请稍候。','请稍候，我正在为您核实相关信息。','麻烦您稍等，我帮您查一下。','请稍等，我帮您仔细看下。','请稍等一下，我帮您核实下。','请您稍等，我来确认一下。','您稍等，我帮您核实一下。','请稍等，我核实一下。','我帮您核实一下。','我这就帮您看看，请稍等。','请您稍等一下，我来帮您确认。','正在查找相关信息，麻烦您等一下。','请稍等，我来帮您查查。']
-
-# 黄赌毒敏感话题、代词问题 用的垫话
-RISK_CUSHION = ["您说的这个问题。", "您问的这个问题。", "您说的这个情况。", "您提到的这个情况。"]
-# 过度承诺原有的垫话"您说的这个。"  “您说的这个”还有“您说的情况”像半句话，且有时候衔接的比较突兀。--> "了解您说的情况。"
-# 针对还有 认同、附和或确认客户对问题的负面评价如："确实", "真挺", "真是", "挺闹心", 也修改成这个。
-PROMISE_CUSHION = ["了解您说的情况了。","了解您的问题了。", "了解您的情况了。", "您说的情况已了解", "明白您的意思了。"]  # "了解您提到的情况。",
-# 述求指令类问题：垫话优化路径： "马上给您发送/转接/预约/安排" --> "您说的这个。" --> "请您稍等。"
-COMMAND_CUSHION = ["好的，请您稍等。", "请您稍等一下。", "请您稍等片刻。", "麻烦您稍等一下。"]
-# 转人工述求： 跟指令类的垫话很相似
-ZHUAN_RENGONG_CUSHION  = ["好的，了解您的问题了。", ]
-# 垫话中包含 您先忙 的 --> 嗯嗯，好的。
-BUSY_CUSHION = ["嗯嗯，好的。"]
-
-
-# commit_actions = ["发","记","转接","联系","专人跟进","帮您预约","帮您安排","马上安排","有意思"]
-# 过度承诺 / 越权指令类垫话的兜底替换规则表 (触发关键词, 候选垫话)，按顺序匹配，命中即停
-CUSHION_FALLBACKS = [
-    (("查一下"), PRE_SALES_CUSHIONS_V2),
-    (("真人", "人工"), ZHUAN_RENGONG_CUSHION),
-    (("您先忙。", "您先忙，"), BUSY_CUSHION),
-    (("您说的这个。", "您说的这个，", "您问的这个。", "您问的这个，", "您提到的这个。", "您提到的这个，", "您提的这个。", "您提的这个，"), RISK_CUSHION),  # "您说的这个问题。"
-    (("确实", "真挺", "真是", "挺闹心", "记着", "记下", "记一下", "已记录", "已经记录", "您记录", "专人跟进", "有意思"), PROMISE_CUSHION),  # 过度承诺--> 了解您说的这个情况
-    (("发给", "发送", "发您", "您发", "转接", "接通", "连线", "您连接", "联系", "您预约", "您安排", "马上安排"), COMMAND_CUSHION), # 越权指令--> 请稍等
-]
-
-
-# 垫话去重时的词语替换规则 (old, new)
-DIANHUA_REPLACEMENTS = [
-    ("嗯，", "嗯嗯，"),
-    ("了解了。", "明白了。"),
-    ("了解。", "明白。"),
-    ("，好，", "，好的，"),
-    ("我帮您看一下", "我帮您确认一下")
-]
+# 垫话规则统一维护在 config.py（业务需求方直接改配置即可，无需改动本文件）
+# - 话术池 CUSHION_POOLS
+# - Part1 直接垫话规则 PART1_RULES
+# - Part3 模型垫话改写规则 PART3_RULES
+# - 去重替换表 DIANHUA_REPLACEMENTS / 去重最小长度 DIANHUA_DEDUP_MIN_LEN
+# - /dianhua 句首清理词 DIANHUA_STRIP_PREFIXES
+# - 附和规则 FUHE_PROBS / FUHE_CUSHIONS
+from config import (
+    CUSHION_POOLS,
+    PART1_RULES,
+    PART3_RULES,
+    DIANHUA_REPLACEMENTS,
+    DIANHUA_DEDUP_MIN_LEN,
+    DIANHUA_STRIP_PREFIXES,
+    FUHE_PROBS,
+    FUHE_CUSHIONS,
+    PRE_SALES_CUSHIONS_V2,
+)
 
 
 
@@ -214,6 +197,62 @@ def merge_consecutive_utterances(window):
     return merged
 
 
+def _resolve_cushion_action(action: dict) -> str:
+    """执行 config 中定义的垫话动作
+    fixed       --> 返回固定文案
+    random_pool --> 从 CUSHION_POOLS 指定话术池随机取一条
+    empty       --> 返回空串（不垫话）
+    """
+    action_type = action.get("type")
+    if action_type == "fixed":
+        return action["text"]
+    if action_type == "random_pool":
+        return random.choice(CUSHION_POOLS[action["pool"]])
+    return ""
+
+
+def _is_part1_hit(match: dict, dialog_history: list, last_conversation: str):
+    """判断某条 Part1 规则是否命中，返回 (是否命中, 命中的敏感词)
+
+    config.py 中 match.type 的四种取值分别对应：
+    no_need        对话为空，或最后一句是客服说的
+    contains       客户最后一句话包含 keywords 中任意一个词
+    last_exact     客户最后一句话与 value 完全一致
+    sensitive_word 客户最后一句话命中敏感词库（命中词用于日志）
+    """
+    match_type = match["type"]
+
+    if match_type == "no_need":
+        return (not dialog_history) or last_conversation.startswith("客服："), ""
+
+    if match_type == "contains":
+        return any(keyword in last_conversation for keyword in match["keywords"]), ""
+
+    if match_type == "last_exact":
+        return last_conversation == match["value"], ""
+
+    if match_type == "sensitive_word":
+        hit_word = contains_sensitive_word(last_conversation)
+        return bool(hit_word), hit_word
+
+    return False, ""
+
+
+def _match_part1_rule(dialog_history: list, last_conversation: str):
+    """按 config.PART1_RULES 自上而下匹配，命中第一条即返回 (垫话, 日志文案, 响应文案)，未命中返回 None"""
+    for rule in PART1_RULES:
+        if not rule.get("enabled", True):
+            continue
+        hit, hit_word = _is_part1_hit(rule["match"], dialog_history, last_conversation)
+        if not hit:
+            continue
+        cushion = _resolve_cushion_action(rule["action"])
+        log_message = rule["log_message"].format(hit_word=hit_word)
+        response_message = rule["response_message"].format(hit_word=hit_word)
+        return cushion, log_message, response_message
+    return None
+
+
 def _generate_dianhua_core(request_data):
     # 垫话生成核心逻辑：角色归一 → 规则短路 → 模型生成 → 规则修改，返回 (响应体, HTTP状态码)
     start_total = time.time()  # 整个方法开始时间
@@ -245,76 +284,21 @@ def _generate_dianhua_core(request_data):
         "final_dianhua": "",
     }
 
-    # Part1、根据对话历史直接规则垫话
+    # Part1、根据对话历史直接规则垫话（规则清单见 config.py 的 PART1_RULES，自上而下匹配，命中即返回）
     total_latency = round(time.time() - start_total, 4)
     last_conversation = dialog_history[-1].strip() if dialog_history else ""
-    # 无需垫话的情况：对话为空、最后一句是客服说的
-    if not dialog_history or last_conversation.startswith("客服："):
+    matched_rule = _match_part1_rule(dialog_history, last_conversation)
+    if matched_rule:
+        dianhua, log_message, response_message = matched_rule
         response_data["latency"] = total_latency
-        log_data["message"] = "对话历史为空或最后一句话是客服说的，无需垫话。"
-        app.logger.info(json.dumps(log_data, ensure_ascii=False))
-        return {
-            "code": 200,
-            "message": "对话历史为空或最后一句话是客服说的，无需垫话。",
-            "data": response_data
-        }, 200
-
-    # 如果客户要求转人工、真人客服，则直接返回 "好的，了解您的述求了。" 
-    if "真人" in last_conversation or "人工" in last_conversation :
-        response_data["latency"] = total_latency
-        zhuanRenGong = random.choice(ZHUAN_RENGONG_CUSHION)
-        response_data["dianhua"] = zhuanRenGong
-        log_data["message"] = "用户要求转人工，直接返回固定垫话。"
-        log_data["final_dianhua"] = zhuanRenGong
+        response_data["dianhua"] = dianhua
+        log_data["message"] = log_message
+        log_data["final_dianhua"] = dianhua
         log_data["total_latency"] = total_latency
         app.logger.info(json.dumps(log_data, ensure_ascii=False))
         return {
             "code": 200,
-            "message": "用户要求转人工，直接返回固定垫话。",
-            "data": response_data
-        }, 200   
-
-    # 最后一句为 "客户：用户无输入"，则直接返回 "喂，您好" 
-    if "客户：用户无输入" in last_conversation :
-        response_data["latency"] = total_latency
-        response_data["dianhua"] = "您好。" 
-        log_data["message"] = "用户无输入，直接返回固定垫话。"
-        log_data["final_dianhua"] = "您好。"
-        log_data["total_latency"] = total_latency
-        app.logger.info(json.dumps(log_data, ensure_ascii=False))
-        return {
-            "code": 200,
-            "message": "用户无输入，直接返回固定垫话。",
-            "data": response_data
-        }, 200
-    # 最后一句为 "客户：好的。"，则直接返回 "嗯嗯，好的。" 
-    if last_conversation == "客户：好的。":
-        response_data["latency"] = total_latency
-        response_data["dianhua"] = "嗯嗯，好的。" 
-        log_data["message"] = "用户回复：好的。返回固定垫话。"
-        log_data["final_dianhua"] = "嗯嗯，好的。"
-        log_data["total_latency"] = total_latency
-        app.logger.info(json.dumps(log_data, ensure_ascii=False))
-        return {
-            "code": 200,
-            "message": "用户回复：好的。返回固定垫话。",
-            "data": response_data
-        }, 200
-
-    # 敏感词拦截：客户最后一句话命中敏感词，直接返回固定垫话，不再调用模型
-    hit_word = contains_sensitive_word(last_conversation)
-    if hit_word:
-        total_latency = round(time.time() - start_total, 4)
-        response_data["latency"] = total_latency
-        risk_cushion = random.choice(RISK_CUSHION) 
-        response_data["dianhua"] = risk_cushion 
-        log_data["message"] = f"命中敏感词 {hit_word}, 直接垫固定话术。"
-        log_data["final_dianhua"] = risk_cushion
-        log_data["total_latency"] = total_latency
-        app.logger.info(json.dumps(log_data, ensure_ascii=False))
-        return {
-            "code": 200,
-            "message": "success",
+            "message": response_message,
             "data": response_data
         }, 200
 
@@ -337,21 +321,23 @@ def _generate_dianhua_core(request_data):
         model_dianhua = _call_vllm(conversation)
         vllm_latency = round(time.time() - start_vllm, 4)  # vllm调用耗时
 
-        # Part3、规则引擎 修改模型生成的垫话
+        # Part3、规则引擎 修改模型生成的垫话（规则清单见 config.py 的 PART3_RULES，自上而下匹配，命中即停）
         # 如果模型生成的垫话包含"我帮您查一下"，则替换成随机查询等待场景垫话 
         dianhua = model_dianhua
         # if "查一下" in dianhua: 
         #     dianhua = random.choice(PRE_SALES_CUSHIONS_V2)
         
         # 代词问题、过度承诺、越权指令类 垫话兜底替换：按规则表顺序匹配，命中即停
-        for keywords, cushions in CUSHION_FALLBACKS:
-            if any(kw in dianhua for kw in keywords):
-                dianhua = random.choice(cushions)
+        for rule in PART3_RULES:
+            if not rule.get("enabled", True):
+                continue
+            if any(keyword in dianhua for keyword in rule["keywords"]):
+                dianhua = _resolve_cushion_action(rule["action"])
                 break
         
         
         # 去重：与该 session 最近一次垫话比较，相同则随机替换
-        if len(dianhua) > 3 and dianhua in last_cushion:
+        if len(dianhua) > DIANHUA_DEDUP_MIN_LEN and dianhua in last_cushion:
             for old, new in DIANHUA_REPLACEMENTS:
                 if old in dianhua:
                     dianhua = dianhua.replace(old, new)
@@ -404,7 +390,10 @@ def generate_dianhua():
     dianhua = body.get("data", {}).get("dianhua", "")
 
     # Part2、/dianhua 专属的二次规则修改（规则待补充）
-    final_dianhua = dianhua.replace("嗯嗯，", "").replace("嗯，", "").replace("好的，", "").replace("行，", "")
+    # 句首语气词清理规则见 config.py 的 DIANHUA_STRIP_PREFIXES
+    final_dianhua = dianhua
+    for prefix in DIANHUA_STRIP_PREFIXES:
+        final_dianhua = final_dianhua.replace(prefix, "")
     app.logger.info(f"/dianhua modify {dianhua} to {final_dianhua}")
     body["data"]["dianhua"] = final_dianhua
     return jsonify(body, status)
@@ -412,8 +401,7 @@ def generate_dianhua():
 
 # 附和（用户说话间隙的"嗯"）：用户在说话中途短暂停顿时调用，以递增概率附和，示意坐席在听、请客户继续
 # 概率规则：每 3 次停顿为一个周期，周期内第 1 次 0%、第 2 次 50%、第 3 次 90%，第 4/5/6 次循环同上
-FUHE_PROBS = [0.0, 0.5, 0.9]
-FUHE_CUSHIONS = ["嗯"] # , "嗯，您说", "嗯，您请讲"
+# 概率与话术配置已移至 config.py 的 FUHE_PROBS / FUHE_CUSHIONS
 
 @app.route("/fuhe", methods=["POST"])
 def generate_fuhe():

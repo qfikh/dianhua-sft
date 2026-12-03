@@ -98,7 +98,7 @@ nohup python -m vllm.entrypoints.openai.api_server \
     --disable-log-stats \
     --enable-chunked-prefill \
     --enforce-eager \
-    > ${LOG_DIR}/vllm_sft_gpu4_$(date +%Y%m%d).log 2>&1 &
+    > ${LOG_DIR}/vllm_sft_gpu_$(date +%Y%m%d).log 2>&1 &
 
 # 等待服务启动
 sleep 3
@@ -115,4 +115,4 @@ else
     echo "✅ 服务已启动，PID: $(cat ${LOG_DIR}/vllm.pid)"
 fi
 
-echo "📊 监控日志: tail -f ${LOG_DIR}/vllm_sft_gpu4_$(date +%Y%m%d).log"
+echo "📊 监控日志: tail -f ${LOG_DIR}/vllm_sft_gpu_$(date +%Y%m%d).log"
