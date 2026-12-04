@@ -48,7 +48,7 @@ for _logger_name in ("gunicorn.access", "gunicorn.error"):
 def jsonify(data, status=200):
     return Response(json.dumps(data, ensure_ascii=False), status=status, mimetype="application/json")
 
-VLLM_BASE_URL = os.getenv("VLLM_BASE_URL", "http://127.0.0.1:6015") # TODO 5010 注意不同环境下这里要改
+VLLM_BASE_URL = os.getenv("VLLM_BASE_URL", "http://172.16.254.35:5010") # TODO 127.0.0.1:5010 、6015注意不同环境下这里要改
 
 
 # 售前咨询(车型配置、车型对比、价格)三个场景下加长垫话
@@ -63,7 +63,7 @@ PROMISE_CUSHION = ["了解您说的情况了。","了解您的问题了。", "�
 # 述求指令类问题：垫话优化路径： "马上给您发送/转接/预约/安排" --> "您说的这个。" --> "请您稍等。"
 COMMAND_CUSHION = ["好的，请您稍等。", "请您稍等一下。", "请您稍等片刻。", "麻烦您稍等一下。"]
 # 转人工述求： 跟指令类的垫话很相似
-ZHUAN_RENGONG_CUSHION  = ["好的，了解您的问题了。", ]
+ZHUAN_RENGONG_CUSHION  = ["了解您的问题了。", "好的，了解您的问题了。", ]
 # 垫话中包含 您先忙 的 --> 嗯嗯，好的。
 BUSY_CUSHION = ["嗯嗯，好的。"]
 
@@ -71,6 +71,9 @@ BUSY_CUSHION = ["嗯嗯，好的。"]
 # commit_actions = ["发","记","转接","联系","专人跟进","帮您预约","帮您安排","马上安排","有意思"]
 # 过度承诺 / 越权指令类垫话的兜底替换规则表 (触发关键词, 候选垫话)，按顺序匹配，命中即停
 CUSHION_FALLBACKS = [
+    # 品牌中立（最高优先级）：出现任一汽车品牌名即整句替换，避免多品牌共用一套垫话时说出其他品牌
+    # 新增品牌（中文名/英文名/集团名）直接加到这里的元组中即可
+    (("奔驰", "梅赛德斯", "Mercedes", "mercedes", "Benz", "benz", "沃尔沃", "Volvo", "volvo", "宝马", "奥迪", "雷克萨斯", "凯迪拉克", "林肯", "捷豹", "路虎"), ZHUAN_RENGONG_CUSHION),
     (("查一下"), PRE_SALES_CUSHIONS_V2),
     (("真人", "人工"), ZHUAN_RENGONG_CUSHION),
     (("您先忙。", "您先忙，"), BUSY_CUSHION),
@@ -160,7 +163,7 @@ def _call_vllm(dialog_text: str, timeout: int = 30) -> str:
     #     {"role": "user", "content": dialog_text}
     # ]
     # 多轮对话的方式
-    messages = _build_sft_messages(dialog_text.split("\n"), SYSTEM_PROMPT_V32_1110)
+    messages = _build_sft_messages(dialog_text.split("\n"), SYSTEM_PROMPT_V33_1204)
 
     payload = {
         "model": "qwen3-4b_sft",
