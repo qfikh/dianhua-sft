@@ -7,6 +7,7 @@ import random
 from flask import Flask, request, Response
 import json
 from prompt import *
+from redis_helper import redis_incr
 
 app = Flask(__name__)
 import logging
@@ -48,7 +49,7 @@ for _logger_name in ("gunicorn.access", "gunicorn.error"):
 def jsonify(data, status=200):
     return Response(json.dumps(data, ensure_ascii=False), status=status, mimetype="application/json")
 
-VLLM_BASE_URL = os.getenv("VLLM_BASE_URL", "http://172.16.254.35:5010") # TODO 127.0.0.1:5010 、6015注意不同环境下这里要改
+VLLM_BASE_URL = os.getenv("VLLM_BASE_URL", "http://127.0.0.1:5010") # TODO 127.0.0.1:5010 、6015注意不同环境下这里要改
 
 
 # 售前咨询(车型配置、车型对比、价格)三个场景下加长垫话
@@ -65,7 +66,7 @@ COMMAND_CUSHION = ["好的，请您稍等。", "请您稍等一下。", "请您�
 # 转人工述求： 跟指令类的垫话很相似
 ZHUAN_RENGONG_CUSHION  = ["了解您的问题了。", "好的，了解您的问题了。", ]
 # 垫话中包含 您先忙 的 --> 嗯嗯，好的。
-BUSY_CUSHION = ["嗯嗯，好的。"]
+BUSY_CUSHION = ["嗯，好的。"]  # 嗯嗯 听的怪怪的。
 
 
 # commit_actions = ["发","记","转接","联系","专人跟进","帮您预约","帮您安排","马上安排","有意思"]
@@ -79,7 +80,7 @@ CUSHION_FALLBACKS = [
     (("您先忙。", "您先忙，"), BUSY_CUSHION),
     (("您说的这个。", "您说的这个，", "您问的这个。", "您问的这个，", "您提到的这个。", "您提到的这个，", "您提的这个。", "您提的这个，"), RISK_CUSHION),  # "您说的这个问题。"
     (("确实", "真挺", "真是", "挺闹心", "记着", "记下", "记一下", "已记录", "已经记录", "您记录", "专人跟进", "有意思"), PROMISE_CUSHION),  # 过度承诺--> 了解您说的这个情况
-    (("发给", "发送", "发您", "您发", "转接", "接通", "连线", "您连接", "联系", "您预约", "您安排", "马上安排"), COMMAND_CUSHION), # 越权指令--> 请稍等
+    (("发给", "发送", "发您", "您发", "转接", "接通", "连线", "您连接", "联系", "您预约", "您安排", "您拨打", "马上安排"), COMMAND_CUSHION), # 越权指令--> 请稍等  # 这就为您拨打电话
 ]
 
 
@@ -225,6 +226,7 @@ def _generate_dianhua_core(request_data):
     source = request_data.get("source", "unknown")
     session_id = request_data.get("session_id", "unknown")
     origin_dialog_history = request_data.get("dialog_history", [])
+    type = request_data.get("type", "fuhe_dianhua")
     # 完整的对话历史  将dialog_history 中的"Client:"替换为 "客户："，"Service:"替换为 "客服："
     origin_dialog_history = [utterance.replace("Client:", "客户：").replace("Service:", "客服：") for utterance in origin_dialog_history]
     # 合并连续同角色语句
@@ -235,6 +237,7 @@ def _generate_dianhua_core(request_data):
         "source": source,
         "session_id": session_id,
         "request_time": request_time,
+        "type": type,
         "dianhua": "",
         "latency": 0.0,
     }
@@ -243,6 +246,7 @@ def _generate_dianhua_core(request_data):
         "session_id": session_id,
         "request_time": request_time,
         "dialog_history": origin_dialog_history,
+        "type": type,
         "message": "",
         "model_dianhua": "",
         "final_dianhua": "",
@@ -391,23 +395,25 @@ def _generate_dianhua_core(request_data):
             "data": response_data
         }, 500
 
-
+# 附和+垫话的方案
 @app.route("/generate", methods=["POST"])
 def generate():
-    body, status = _generate_dianhua_core(request.get_json(force=True))
+    request_data = request.get_json(force=True, silent=True) or {}
+    request_data["type"] = "fuhe_dianhua"
+    body, status = _generate_dianhua_core(request_data)
     return jsonify(body, status)
 
-
+# 只有垫话的方案
 @app.route("/dianhua", methods=["POST"])
 def generate_dianhua():
     # 复用 /generate 的核心逻辑（模型生成 + 规则修改），再叠加一层 /dianhua 专属规则
     request_data = request.get_json(force=True, silent=True) or {}
+    request_data["type"] = "dianhua"
     body, status = _generate_dianhua_core(request_data)
-    
     dianhua = body.get("data", {}).get("dianhua", "")
 
     # Part2、/dianhua 专属的二次规则修改（规则待补充）
-    final_dianhua = dianhua.replace("嗯嗯，", "").replace("嗯，", "").replace("好的，", "").replace("行，", "")
+    final_dianhua = dianhua.replace("嗯嗯，", "").replace("嗯，", "") # .replace("好的，", "").replace("行，", "")
     app.logger.info(f"/dianhua modify {dianhua} to {final_dianhua}")
     body["data"]["dianhua"] = final_dianhua
     return jsonify(body, status)
@@ -432,24 +438,17 @@ def generate_fuhe():
     dialog_history = request_data.get("dialog_history", [])
     # 统一角色前缀，兼容 Client:/Service: 两种写法
     dialog_history = [u.replace("Client:", "客户：").replace("Service:", "客服：") for u in dialog_history]
+    dialog_length = len(dialog_history)
 
-    # 客户当前正在说话：末尾连续"客户："片段的条数即为本次是第几次停顿
-    # 每检测到一次短暂停顿，客户本轮发言就被切成一个新的"客户："片段；客服回复后重新计数
-    pause_index = 0
-    for utterance in reversed(dialog_history):
-        if utterance.strip().startswith("客户："):
-            pause_index += 1
-        else:
-            break
+    # 客户停顿次数：按 session 用 Redis 原子自增计数，每次调用 /fuhe 视为一次短暂停顿
+    # 用 INCR 而不是 get+set，避免并发下计数丢失；key 30 分钟过期，避免历史会话的计数不断累积
+    redis_key = f"benz_ib_fuhe_cnt:{session_id}:{dialog_length}"
+    pause_index = redis_incr(redis_key, ex=1800) or 0
 
-    if pause_index == 0:
-        # 最后一轮不是客户发言，客户并未停顿，无需附和
-        fuhe = ""
-    else:
-        # 周期内第 1/2/3 次对应的附和概率，每 3 次循环
-        prob = FUHE_PROBS[(pause_index - 1) % len(FUHE_PROBS)]
-        # 命中概率才附和，否则返回空字符串（不打断客户）
-        fuhe = random.choice(FUHE_CUSHIONS) if random.random() < prob else ""
+    # 周期内第 1/2/3 次对应的附和概率，每 3 次循环
+    prob = FUHE_PROBS[(pause_index - 1) % len(FUHE_PROBS)]
+    # 命中概率才附和，否则返回空字符串（不打断客户）
+    fuhe = random.choice(FUHE_CUSHIONS) if random.random() < prob else ""
 
     total_latency = round(time.time() - start_total, 4)  # 整个方法耗时
     log_data = {
