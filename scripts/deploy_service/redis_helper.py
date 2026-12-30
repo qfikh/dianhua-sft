@@ -21,11 +21,11 @@ SENTINEL_REDIS_NODES = [
     ("172.16.254.36", 26383),
 ]
 SENTINEL_REDIS_PASSWORD = '7NPsnsXmm8KnzxVD!@26'
-SENTINEL_REDIS_DB = 21
+SENTINEL_REDIS_DB = 0
 
 
 # 环境开关：sit_stage → 单节点；prod → 哨兵
-REDIS_MODE = "sit_stage"  # "prod"  # todo 切换环境时改这里
+REDIS_MODE = "prod"  # "sit_stage" "prod"  # todo 切换环境时改这里
 
 # 全局连接池（惰性初始化）
 _pool = None

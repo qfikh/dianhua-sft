@@ -49,7 +49,7 @@ for _logger_name in ("gunicorn.access", "gunicorn.error"):
 def jsonify(data, status=200):
     return Response(json.dumps(data, ensure_ascii=False), status=status, mimetype="application/json")
 
-VLLM_BASE_URL = os.getenv("VLLM_BASE_URL", "http://127.0.0.1:5010") # TODO 127.0.0.1:5010 、6015注意不同环境下这里要改
+VLLM_BASE_URL = os.getenv("VLLM_BASE_URL", "http://127.0.0.1:6015") # TODO 127.0.0.1:5010 、6015注意不同环境下这里要改
 
 
 # 售前咨询(车型配置、车型对比、价格)三个场景下加长垫话
@@ -230,8 +230,8 @@ def _generate_dianhua_core(request_data):
     # 完整的对话历史  将dialog_history 中的"Client:"替换为 "客户："，"Service:"替换为 "客服："
     origin_dialog_history = [utterance.replace("Client:", "客户：").replace("Service:", "客服：") for utterance in origin_dialog_history]
     # 合并连续同角色语句
-    origin_dialog_history = merge_consecutive_utterances(origin_dialog_history)
-    dialog_history = origin_dialog_history[-10:]  # 只保留最近n轮对话，减少输入长度，提升响应速度
+    merge_dialog_history = merge_consecutive_utterances(origin_dialog_history)
+    dialog_history = merge_dialog_history[-10:]  # 只保留最近n轮对话，减少输入长度，提升响应速度
 
     response_data = {
         "source": source,
